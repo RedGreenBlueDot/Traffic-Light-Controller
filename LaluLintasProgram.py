@@ -1,49 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-Simpang Empat Boolean (dua pasang standar: U-S dan T-B)
-=======================================================
-Simulasi interaktif persimpangan empat arah, lalu lintas lajur kiri.
-
-Standar dua fase: Utara dan Selatan hijau bersamaan (pasangan U-S), lalu
-Timur dan Barat hijau bersamaan (pasangan T-B). Pada hijau pasangan, semua
-gerakan boleh jalan: lurus, belok kiri, dan belok kanan. Belok kiri tidak
-memotong arus lain. Belok kanan memotong arus lurus dari arah berlawanan,
-jadi belok kanan bersifat permisif: kendaraan berhenti di tepi kotak dan
-baru masuk bila ada celah waktu (T_CELAH) dari arus lurus lawan. Saat merah
-belok kanan menunggu di tepi kotak. Tiap kaki punya dua lajur masuk (lurus+kiri
-di sisi kerb, belok kanan di sisi median) agar antrean belok kanan tidak
-menahan kendaraan lurus.
-
-Keadaan pengendali = (A, S1, S0):
-    A    = pasangan yang dilayani: 0 = U-S, 1 = T-B
-    S1S0 = 00 hijau, 01 kuning, 10 merah semua (pembersihan)
-
-Lampu pasangan p dengan kode Ap:
-    H_p = [A=Ap] . S1' S0'          hijau
-    K_p = [A=Ap] . S1' S0           kuning
-    M_p = (H_p + K_p)'              merah
-    Interlock: H_0 . H_1 = (A' A) S1' S0' = 0.
-
-Satu blok logika yang sama untuk kedua pasangan:
-    D_p = K_p + P_p   (kendaraan di salah satu kaki pasangan, atau penyeberang)
-    E_p = ada ambulans di pasangan p (lurus, kiri, atau kanan)
-    Ec  = E_c (pasangan hijau)    Eo = E_c'   (pasangan lain)
-    Do  = D_c' (permintaan di pasangan lain)    T = hijau minimum sudah lewat
-
-    Mode adaptif :  G = Ec' . ( Eo + T . Do )
-    Mode tetap   :  G = T
-    Pasangan tujuan:  An = A'   (dengan dua pasang, tujuan selalu yang lain)
-
-Cara pakai
-----------
-    python3 simpang_empat.py                  # jendela interaktif (tkinter)
-    python3 simpang_empat.py --uji            # uji otomatis tanpa tampilan
-    python3 simpang_empat.py --gambar a.png   # simpan gambar (butuh Pillow)
-
-Di Linux, tkinter dipasang dengan:  sudo apt install python3-tk
-"""
-
 import argparse
 import bisect
 import math
@@ -53,9 +7,7 @@ import time
 from dataclasses import dataclass
 from itertools import product
 
-# --------------------------------------------------------------------------
 # 1. Persamaan Boolean
-# --------------------------------------------------------------------------
 
 def g_awal(k, p, t):
     """Bentuk kanonik: G = K'PT + KP'T + KPT"""
@@ -99,9 +51,7 @@ def lampu_dari_kode(a, s1, s0):
     return hasil
 
 
-# --------------------------------------------------------------------------
 # 2. Geometri dan parameter fisika (kanvas 640 x 640)
-# --------------------------------------------------------------------------
 
 W = H = 640
 C = 320              # titik tengah persimpangan
@@ -163,9 +113,7 @@ def fmt_waktu(t):
     return "%d:%02d" % (int(t // 60), int(t % 60))
 
 
-# --------------------------------------------------------------------------
 # 3. Jalur kendaraan (garis lurus dan kurva Bezier di dalam persimpangan)
-# --------------------------------------------------------------------------
 
 class Jalur:
     """Poligaris dengan jarak kumulatif. s = jarak tempuh dari tepi layar."""
@@ -239,9 +187,7 @@ def _zona_silang():
 S_AWAL, S_AKHIR = _zona_silang()
 
 
-# --------------------------------------------------------------------------
 # 4. Model simulasi (tanpa tampilan)
-# --------------------------------------------------------------------------
 
 class Mobil:
     __slots__ = ("s", "v", "panjang", "lebar", "vmax", "darurat", "truk",
@@ -554,9 +500,7 @@ class Simulasi:
         return self.jumlah_tunggu / self.n_tunggu if self.n_tunggu else None
 
 
-# --------------------------------------------------------------------------
-# 5. Teks panel (dipakai jendela dan bisa diuji tanpa tampilan)
-# --------------------------------------------------------------------------
+# 5. Teks panel
 
 def teks_panel_logika(sim):
     sg = sim.sinyal
@@ -609,9 +553,7 @@ def teks_panel_statistik(sim):
             q[0], q[1], q[2], q[3], sim.tabrakan))
 
 
-# --------------------------------------------------------------------------
-# 6. Penggambaran (satu kode gambar, dua kuas: tkinter dan Pillow)
-# --------------------------------------------------------------------------
+# 6. Penggambaran
 
 WARNA = dict(
     ground="#d8e1dd", jalan="#3a4442", marka="#e8eeec", pemisah="#8a9694",
@@ -799,9 +741,7 @@ class KuasPillow:
         self.img.resize((W, H), self._Image.LANCZOS).save(berkas)
 
 
-# --------------------------------------------------------------------------
-# 7. Jendela interaktif (tkinter)
-# --------------------------------------------------------------------------
+# 7. Jendela interaktif
 
 def jalankan_gui(sim):
     import tkinter as tk
@@ -988,9 +928,7 @@ def jalankan_gui(sim):
     root.mainloop()
 
 
-# --------------------------------------------------------------------------
 # 8. Uji otomatis (tanpa tampilan)
-# --------------------------------------------------------------------------
 
 def _siapkan_nol(seed, mode="adaptif"):
     sim = Simulasi(seed=seed)
@@ -1105,9 +1043,7 @@ def uji():
     return 1 if gagal else 0
 
 
-# --------------------------------------------------------------------------
 # 9. Titik masuk
-# --------------------------------------------------------------------------
 
 def main():
     ap = argparse.ArgumentParser(description="Simulasi persimpangan empat arah (dua pasang) dengan belok dan logika Boolean.")
